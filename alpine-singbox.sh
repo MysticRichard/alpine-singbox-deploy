@@ -37,6 +37,7 @@ usage() {
   --listen-port PORT        代理内部 TCP 端口
   --sub-port PORT           订阅公网 TCP 端口
   --sub-listen-port PORT    订阅内部 TCP 端口
+  --node-cc CC              节点国家/地区缩写（如 KR/DE/TW；AUTO=地址后缀）
   --target HOST:PORT        REALITY 目标，默认 www.apple.com:443
   --sni NAME                serverName，默认跟随目标
   --yes                     无人值守；所有必填项必须给出
@@ -53,6 +54,7 @@ PUBLIC_PORT=${PUBLIC_PORT:-}
 LISTEN_PORT=${LISTEN_PORT:-}
 SUB_PUBLIC_PORT=${SUB_PUBLIC_PORT:-}
 SUB_LISTEN_PORT=${SUB_LISTEN_PORT:-}
+NODE_CC=${NODE_CC:-}
 PLAN_TOTAL=${PLAN_TOTAL:-}
 PLAN_RESET_DAY=${PLAN_RESET_DAY:-}
 PLAN_EXPIRE=${PLAN_EXPIRE:-}
@@ -68,6 +70,7 @@ while [ $# -gt 0 ]; do
     --listen-port) LISTEN_PORT=${2:-}; shift 2 || fail '--listen-port 缺少值';;
     --sub-port) SUB_PUBLIC_PORT=${2:-}; shift 2 || fail '--sub-port 缺少值';;
     --sub-listen-port) SUB_LISTEN_PORT=${2:-}; shift 2 || fail '--sub-listen-port 缺少值';;
+    --node-cc) NODE_CC=${2:-}; shift 2 || fail '--node-cc 缺少值';;
     --target) REALITY_DEST=${2:-}; shift 2 || fail '--target 缺少值';;
     --sni) REALITY_SERVER_NAME=${2:-}; shift 2 || fail '--sni 缺少值';;
     --yes) NONINTERACTIVE=1; shift;;
@@ -162,6 +165,7 @@ save_state() {
     printf 'LISTEN_PORT=%s\n' "$LISTEN_PORT"
     printf 'SUB_PUBLIC_PORT=%s\n' "$SUB_PUBLIC_PORT"
     printf 'SUB_LISTEN_PORT=%s\n' "$SUB_LISTEN_PORT"
+    printf 'NODE_CC=%s\n' "$NODE_CC"
     printf 'REALITY_DEST=%s\n' "$REALITY_DEST"
     printf 'REALITY_SERVER_NAME=%s\n' "$REALITY_SERVER_NAME"
     printf 'CLIENT_UUID=%s\n' "$CLIENT_UUID"
@@ -178,6 +182,12 @@ validate() {
   valid_port "$LISTEN_PORT" || fail '代理内部端口无效'
   valid_port "$SUB_PUBLIC_PORT" || fail '订阅公网端口无效'
   valid_port "$SUB_LISTEN_PORT" || fail '订阅内部端口无效'
+  NODE_CC=${NODE_CC:-AUTO}
+  NODE_CC=$(printf '%s' "$NODE_CC" | tr '[:lower:]' '[:upper:]')
+  case $NODE_CC in
+    AUTO|[A-Z][A-Z]|[A-Z][A-Z][A-Z]) ;;
+    *) fail '节点国家/地区缩写必须为 2–3 个字母，如 KR/DE/TW；AUTO 表示使用地址后缀' ;;
+  esac
   [ "$PUBLIC_PORT" != "$SUB_PUBLIC_PORT" ] || fail '代理和订阅的公网端口不能相同'
   [ "$LISTEN_PORT" != "$SUB_LISTEN_PORT" ] || fail '代理和订阅的内部端口不能相同'
   case $REALITY_DEST in *:*) ;; *) fail 'REALITY 目标格式应为 host:port';; esac
@@ -9093,6 +9103,10 @@ render_subscription() {
   [ "${#SUB_TOKEN}" -eq 32 ] || fail '订阅 token 长度错误'
   mkdir -p "$SUB_ROOT"
   chmod 755 "$SUB_ROOT"
+  case ${NODE_CC:-AUTO} in
+    AUTO|'') node_name=Alpine-SingBox-${SERVER_ADDRESS}-${PUBLIC_PORT};;
+    *) node_name="${NODE_CC} | Alpine-SingBox";;
+  esac
   # Root owns the public files; the HTTP user only needs read access.
   sub_tmp=$(mktemp "$SUB_ROOT/.subscription.XXXXXX")
   if ! {
@@ -9102,7 +9116,7 @@ allow-lan: false
 mode: rule
 log-level: info
 proxies:
-  - name: "Alpine-SingBox"
+  - name: "$node_name"
     type: vless
     server: "$SERVER_ADDRESS"
     port: $PUBLIC_PORT
@@ -9119,7 +9133,7 @@ proxies:
 proxy-groups:
   - name: PROXY
     type: select
-    proxies: ["Alpine-SingBox"]
+    proxies: ["$node_name"]
 rules:
 EOF
   # Only this public rules file is read; never discover/merge private files.
@@ -9284,6 +9298,12 @@ validate() {
   valid_port "$LISTEN_PORT" || fail '代理内部端口无效'
   valid_port "$SUB_PUBLIC_PORT" || fail '订阅公网端口无效'
   valid_port "$SUB_LISTEN_PORT" || fail '订阅内部端口无效'
+  NODE_CC=${NODE_CC:-AUTO}
+  NODE_CC=$(printf '%s' "$NODE_CC" | tr '[:lower:]' '[:upper:]')
+  case $NODE_CC in
+    AUTO|[A-Z][A-Z]|[A-Z][A-Z][A-Z]) ;;
+    *) fail '节点国家/地区缩写必须为 2–3 个字母，如 KR/DE/TW；AUTO 表示使用地址后缀' ;;
+  esac
   [ "$PUBLIC_PORT" != "$SUB_PUBLIC_PORT" ] || fail '代理和订阅的公网端口不能相同'
   [ "$LISTEN_PORT" != "$SUB_LISTEN_PORT" ] || fail '代理和订阅的内部端口不能相同'
   case $REALITY_DEST in *:*) ;; *) fail 'REALITY 目标格式应为 host:port';; esac
@@ -9353,6 +9373,10 @@ render_subscription() {
   [ "${#SUB_TOKEN}" -eq 32 ] || fail '订阅 token 长度错误'
   mkdir -p "$SUB_ROOT"
   chmod 755 "$SUB_ROOT"
+  case ${NODE_CC:-AUTO} in
+    AUTO|'') node_name=Alpine-SingBox-${SERVER_ADDRESS}-${PUBLIC_PORT};;
+    *) node_name="${NODE_CC} | Alpine-SingBox";;
+  esac
   # Root owns the public files; the HTTP user only needs read access.
   sub_tmp=$(mktemp "$SUB_ROOT/.subscription.XXXXXX")
   if ! {
@@ -9362,7 +9386,7 @@ allow-lan: false
 mode: rule
 log-level: info
 proxies:
-  - name: "Alpine-SingBox"
+  - name: "$node_name"
     type: vless
     server: "$SERVER_ADDRESS"
     port: $PUBLIC_PORT
@@ -9379,7 +9403,7 @@ proxies:
 proxy-groups:
   - name: PROXY
     type: select
-    proxies: ["Alpine-SingBox"]
+    proxies: ["$node_name"]
 rules:
 EOF
   # Only this public rules file is read; never discover/merge private files.
@@ -9553,6 +9577,7 @@ install_node() {
     SERVER_ADDRESS=$(ask 'VPS 公网 IP 或域名' "${SERVER_ADDRESS:-}") || exit 1
     PUBLIC_PORT=$(ask '代理公网 TCP 端口' "${PUBLIC_PORT:-}") || exit 1
     LISTEN_PORT=$(ask '代理内部 TCP 端口（无 NAT 时与公网相同）' "${LISTEN_PORT:-}") || exit 1
+    NODE_CC=$(ask '节点国家/地区缩写（如 KR/DE/TW；AUTO=地址后缀）' "${NODE_CC:-AUTO}") || exit 1
     REALITY_DEST=$(ask 'REALITY 目标 host:port' "${REALITY_DEST:-www.apple.com:443}") || exit 1
     REALITY_SERVER_NAME=$(ask 'REALITY serverName' "${REALITY_SERVER_NAME:-${REALITY_DEST%:*}}") || exit 1
     SUB_PUBLIC_PORT=$(ask '订阅公网 TCP 端口' "${SUB_PUBLIC_PORT:-}") || exit 1

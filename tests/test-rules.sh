@@ -14,6 +14,7 @@ RULES=$SUB_ETC/rules.yaml
 mkdir -p "$SUB_ETC" "$SUB_ROOT"
 SERVER_ADDRESS=203.0.113.10
 PUBLIC_PORT=28443
+NODE_CC=US
 CLIENT_UUID=11111111-1111-4111-8111-111111111111
 PUBLIC_KEY=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 SHORT_ID=1234567890123456
@@ -24,6 +25,8 @@ seed_rules
 cmp "$RULES" "$root/rules.template.yaml"
 [ "$(grep -c '^- ' "$RULES")" -eq 8626 ]
 render_subscription
+grep -q 'name: "US | Alpine-SingBox"' "$SUB_ROOT/$SUB_TOKEN.yaml"
+grep -q 'proxies: \["US | Alpine-SingBox"\]' "$SUB_ROOT/$SUB_TOKEN.yaml"
 sed -n '/^rules:$/,$p' "$SUB_ROOT/$SUB_TOKEN.yaml" | sed '1d' > "$work/rendered"
 grep '^- ' "$RULES" > "$work/expected"
 cmp "$work/expected" "$work/rendered"

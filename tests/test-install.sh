@@ -9,6 +9,7 @@ export NONINTERACTIVE=1
 export SERVER_ADDRESS=203.0.113.10
 export PUBLIC_PORT=28443 LISTEN_PORT=18443
 export SUB_PUBLIC_PORT=28996 SUB_LISTEN_PORT=80
+export NODE_CC=US
 export PLAN_TOTAL=100GB PLAN_RESET_DAY=17 PLAN_EXPIRE=2027-12-31
 
 sh alpine-singbox.sh --yes --target www.apple.com:443 >/tmp/install.log 2>&1 || {

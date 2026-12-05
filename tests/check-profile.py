@@ -10,6 +10,10 @@ assert profile['rules'] == rules, 'Public rules lost, reordered or supplemented'
 assert rules[-1] == 'MATCH,PROXY'
 assert rules.count('MATCH,PROXY') == 1
 node = profile['proxies'][0]
+node_cc = state.get('NODE_CC', 'AUTO')
+expected_name = (f"{node_cc} | Alpine-SingBox" if node_cc != 'AUTO'
+                 else f"Alpine-SingBox-{state['SERVER_ADDRESS']}-{state['PUBLIC_PORT']}")
+assert node['name'] == expected_name, f"Unexpected node name: {node['name']}"
 assert node['flow'] == 'xtls-rprx-vision'
 assert node['reality-opts']['short-id'] == state['SHORT_ID']
 assert isinstance(node['reality-opts']['short-id'], str)

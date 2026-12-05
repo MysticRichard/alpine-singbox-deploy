@@ -52,13 +52,14 @@ curl -fsSL https://raw.githubusercontent.com/MysticRichard/alpine-singbox-deploy
 | 1 | 公网 IP 或域名 | 客户端连接地址 |
 | 2 | 代理公网 TCP 端口 | NAT 外部端口；能 443 就 443 |
 | 3 | 代理内部 TCP 端口 | 实例监听端口，通常是平台映射的内部端口 |
-| 4 | REALITY 目标 | 默认 `www.apple.com:443`，会现场校验 TLS1.3 + h2 + 证书 |
-| 5 | serverName | 默认跟随目标 |
-| 6 | 订阅公网 TCP 端口 | NAT 外部端口 |
-| 7 | 订阅内部 TCP 端口 | 支持 1–65535；低于 1024 时服务使用 OpenRC 的绑定端口能力 |
-| 8 | 套餐月流量 | 如 `100GB`、`1TB`（按 1024 进制）；`0` 表示不限 |
-| 9 | 流量重置日 | `1`–`31`；`0` 表示无固定重置日 |
-| 10 | 套餐到期日 | `YYYY-MM-DD`；`0` 表示长期有效 |
+| 4 | 节点国家/地区缩写 | 如 `KR`、`DE`、`TW`；`AUTO` 使用地址+端口后缀 |
+| 5 | REALITY 目标 | 默认 `www.apple.com:443`，会现场校验 TLS1.3 + h2 + 证书 |
+| 6 | serverName | 默认跟随目标 |
+| 7 | 订阅公网 TCP 端口 | NAT 外部端口 |
+| 8 | 订阅内部 TCP 端口 | 支持 1–65535；低于 1024 时服务使用 OpenRC 的绑定端口能力 |
+| 9 | 套餐月流量 | 如 `100GB`、`1TB`（按 1024 进制）；`0` 表示不限 |
+| 10 | 流量重置日 | `1`–`31`；`0` 表示无固定重置日 |
+| 11 | 套餐到期日 | `YYYY-MM-DD`；`0` 表示长期有效 |
 
 无人值守：
 
@@ -67,6 +68,7 @@ NONINTERACTIVE=1 \
 SERVER_ADDRESS=203.0.113.10 \
 PUBLIC_PORT=443 LISTEN_PORT=2082 \
 SUB_PUBLIC_PORT=34441 SUB_LISTEN_PORT=2096 \
+NODE_CC=US \
 PLAN_TOTAL=100GB PLAN_RESET_DAY=1 PLAN_EXPIRE=2027-12-31 \
 sh alpine-singbox.sh --yes
 ```
@@ -76,6 +78,8 @@ sh alpine-singbox.sh --yes
 ```text
 http://<公网地址>:<订阅公网端口>/cgi-bin/<token>
 ```
+
+节点默认名称为 `<国家缩写> | Alpine-SingBox`，例如 `DE | Alpine-SingBox`；选择 `AUTO` 时改用 `Alpine-SingBox-<公网地址>-<公网端口>`，保证默认仍有唯一性。Sub-Store 仍可在源级追加城市或用途前缀。
 
 订阅基于 Debian 版规则，剔除 7 条个人公网 IP 后为 **8,626 条公共规则**，保持原顺序，导入 FlClash 即可使用完整公共分流。新装会写入 `/etc/singbox-sub/rules.yaml`，重装保留已有文件。NAS、Tailscale、个人内网设备和自有域名等私有规则继续放在 **FlClash 本地覆写**中，前置于公共规则；安装器不读取或上传你的私有客户端配置。
 
