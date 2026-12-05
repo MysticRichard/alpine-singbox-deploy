@@ -79,7 +79,7 @@ sh alpine-singbox.sh --yes
 http://<公网地址>:<订阅公网端口>/cgi-bin/<token>
 ```
 
-节点默认名称为 `<国家缩写> | Alpine-SingBox`，例如 `DE | Alpine-SingBox`；选择 `AUTO` 时改用 `Alpine-SingBox-<公网地址>-<公网端口>`，保证默认仍有唯一性。Sub-Store 仍可在源级追加城市或用途前缀。
+节点默认名称为 `<国家缩写> | Alpine-SingBox`，例如 `DE | Alpine-SingBox`；选择 `AUTO` 时改用 `Alpine-SingBox-<公网地址>-<公网端口>`，保证默认仍有唯一性。若 Sub-Store 已按国家前缀重命名，不要再叠加同一国家前缀；脚本已输出 `DE | Alpine-SingBox` 时，源级只应追加城市、用途或端口等额外区分。
 
 订阅基于 Debian 版规则，剔除 7 条个人公网 IP 后为 **8,626 条公共规则**，保持原顺序，导入 FlClash 即可使用完整公共分流。新装会写入 `/etc/singbox-sub/rules.yaml`，重装保留已有文件。NAS、Tailscale、个人内网设备和自有域名等私有规则继续放在 **FlClash 本地覆写**中，前置于公共规则；安装器不读取或上传你的私有客户端配置。
 
